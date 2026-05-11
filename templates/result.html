@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="result-container">
+    <div class="result-header">
+        <h2>Analysis Report</h2>
+        <a href="{{ url_for('dashboard') }}" class="btn-secondary">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="result-content glass-panel">
+        <div class="result-details">
+            <div class="detail-group">
+                <h3>Prediction Result</h3>
+                <div class="prediction-box">
+                    <h1 class="text-gradient">{{ history.predicted_class }}</h1>
+                    <p class="confidence">Confidence Score: <strong>{{ "%.2f"|format(history.confidence * 100) }}%</strong></p>
+                </div>
+            </div>
+            
+            <div class="detail-group meta-info">
+                <h3>Scan Details</h3>
+                <p><strong>File Name:</strong> {{ history.image_filename }}</p>
+                <p><strong>Analyzed On:</strong> {{ history.timestamp.strftime('%B %d, %Y at %I:%M %p') }}</p>
+            </div>
+            
+            <div class="action-group">
+                <a href="{{ url_for('download_report', history_id=history.id) }}" class="btn-primary full-width text-center" style="display:block; padding: 1rem;">
+                    Download PDF Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

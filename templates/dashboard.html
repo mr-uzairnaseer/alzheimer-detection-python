@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-container">
+    <div class="upload-section glass-panel">
+        <h2>Upload MRI Scan</h2>
+        <form method="POST" enctype="multipart/form-data" class="upload-form">
+            <div class="file-drop-area">
+                <span class="file-msg">Drag and drop or click to upload MRI image (.png, .jpg, .jpeg)</span>
+                <input type="file" name="file" class="file-input" accept="image/png, image/jpeg" required>
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top: 1rem;">Analyze Scan</button>
+        </form>
+    </div>
+
+    <div class="history-section">
+        <h2>Recent Scans</h2>
+        {% if histories %}
+        <div class="table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Image ID</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in histories %}
+                    <tr>
+                        <td>{{ h.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ h.image_filename }}</td>
+                        <td><span class="badge badge-{{ h.predicted_class[:2].lower() }}">{{ h.predicted_class }}</span></td>
+                        <td>{{ "%.2f"|format(h.confidence * 100) }}%</td>
+                        <td>
+                            <a href="{{ url_for('result', history_id=h.id) }}" class="btn-secondary btn-small">View Report</a>
+                            <a href="{{ url_for('download_report', history_id=h.id) }}" class="btn-primary btn-small">PDF</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state">No scans analyzed yet. Upload an MRI above to get started.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

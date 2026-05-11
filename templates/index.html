@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>Advanced Alzheimer's Detection</h1>
+        <p>Empowering healthcare professionals with AI-driven insights from MRI scans. Fast, accurate, and reliable.</p>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard') }}" class="btn-hero">Go to Dashboard</a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn-hero">Get Started</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
