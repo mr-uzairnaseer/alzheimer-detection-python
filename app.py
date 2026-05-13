@@ -46,6 +46,25 @@ def register():
         return redirect(url_for('login'))
     return render_template('register.html')
 
+@app.route('/api/register', methods=['POST'])
+def api_register():
+    data = request.get_json()
+    username = data.get('username')
+    password = data.get('password')
+    
+    if not username or not password:
+        return {'error': 'Username and password required'}, 400
+    
+    if User.query.filter_by(username=username).first():
+        return {'error': 'Username already exists'}, 400
+    
+    hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+    new_user = User(username=username, password=hashed_password)
+    db.session.add(new_user)
+    db.session.commit()
+    return {'message': 'Registration successful'}, 201
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -59,6 +78,26 @@ def login():
         else:
             flash('Login unsuccessful. Please check username and password', 'danger')
     return render_template('login.html')
+
+@app.route('/api/login', methods=['POST'])
+def api_login():
+    data = request.get_json()
+    username = data.get('username')
+    password = data.get('password')
+    user = User.query.filter_by(username=username).first()
+    
+    if user and bcrypt.check_password_hash(user.password, password):
+        login_user(user)
+        return {
+            'message': 'Login successful',
+            'user': {
+                'id': user.id,
+                'username': user.username
+            }
+        }, 200
+    else:
+        return {'error': 'Invalid username or password'}, 401
+
 
 @app.route('/logout')
 @login_required
@@ -99,6 +138,52 @@ def dashboard():
             
     histories = PredictionHistory.query.filter_by(user_id=current_user.id).order_by(PredictionHistory.timestamp.desc()).all()
     return render_template('dashboard.html', histories=histories)
+
+@app.route('/api/upload', methods=['POST'])
+@login_required
+def api_upload():
+    if 'file' not in request.files:
+        return {'error': 'No file part'}, 400
+    
+    file = request.files['file']
+    if file.filename == '':
+        return {'error': 'No selected file'}, 400
+        
+    if file:
+        filename = secure_filename(file.filename)
+        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        file.save(filepath)
+        
+        predicted_class, confidence = predict(filepath)
+        
+        history = PredictionHistory(
+            user_id=current_user.id,
+            image_filename=filename,
+            predicted_class=predicted_class,
+            confidence=confidence
+        )
+        db.session.add(history)
+        db.session.commit()
+        
+        return {
+            'id': history.id,
+            'predicted_class': predicted_class,
+            'confidence': confidence,
+            'timestamp': history.timestamp.isoformat()
+        }, 201
+
+@app.route('/api/history', methods=['GET'])
+@login_required
+def api_history():
+    histories = PredictionHistory.query.filter_by(user_id=current_user.id).order_by(PredictionHistory.timestamp.desc()).all()
+    return [{
+        'id': h.id,
+        'image_filename': h.image_filename,
+        'predicted_class': h.predicted_class,
+        'confidence': h.confidence,
+        'timestamp': h.timestamp.isoformat()
+    } for h in histories], 200
+
 
 @app.route('/result/<int:history_id>')
 @login_required

@@ -1,17 +1,41 @@
-1. Navigate to the project directory:
-cd "c:\Users\Fasticle\Downloads\New folder (14)\alzheimer-detection-system"
+# Alzheimer Disease Detection System
 
-2. Activate the virtual environment:
-venv\Scripts\activate
-(You should see (venv) appear at the beginning of your command line prompt)
+This is a Flask-based web application that uses a pre-trained Vision Transformer model to detect Alzheimer's disease from medical images.
 
-3. Run the Flask application:
-python app.py
+## Setup Instructions
 
-4. Install the Project Requirements
+### 1. Extract the Project
+Extract the contents of the ZIP file to a folder on your computer.
+
+### 2. Open a Terminal
+Open **PowerShell** or **Command Prompt** in the project folder.
+
+### 3. Create a Virtual Environment (Recommended)
+Run the following command to create a clean environment:
+```bash
+python -m venv venv
+```
+
+### 4. Activate the Virtual Environment
+- **PowerShell**: `.\venv\Scripts\Activate.ps1`
+- **Command Prompt (CMD)**: `venv\Scripts\activate`
+
+### 5. Install Dependencies
+Run this command to install the required Python libraries:
+```bash
 pip install -r requirements.txt
+```
+*Note: This may take a few minutes as it downloads the machine learning libraries (Torch and Transformers).*
 
-5. Run the Application
+### 6. Run the Application
+Start the server with:
+```bash
 python app.py
+```
 
-Once the server starts running, it will output a local URL (usually http://127.0.0.1:5000/). Simply hold Ctrl and click that link, or paste it into your web browser, to start using the system!
+### 7. Access the System
+Once the server starts, open your browser and go to:
+[http://127.0.0.1:5000/](http://127.0.0.1:5000/)
+
+---
+**Note:** On the first prediction, the system will download the AI model from HuggingFace (approx. 350MB). This will only happen once.
